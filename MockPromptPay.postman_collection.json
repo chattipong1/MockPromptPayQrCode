@@ -1,0 +1,225 @@
+{
+  "info": {
+    "_postman_id": "mock-promptpay-qr-local",
+    "name": "Mock PromptPay QR API",
+    "description": "ทดสอบ Mock PromptPay QR API (localhost:3000)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "trxId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Generate QR Payment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('STATUS is SUCCESS', () => pm.expect(res.STATUS).to.eql('SUCCESS'));",
+              "pm.test('Has TRXID in DESC', () => pm.expect(res.DESC).to.be.a('string').and.not.empty);",
+              "pm.test('Has QRIMGBASE64', () => pm.expect(res.QRIMGBASE64).to.be.a('string').and.not.empty);",
+              "pm.collectionVariables.set('trxId', res.DESC);",
+              "console.log('TRXID saved:', res.DESC);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"AMOUNT\": \"99.00\",\n  \"TERMINALID\": \"ZEABIX_TEST\",\n  \"REFID1\": \"REF{{$timestamp}}\",\n  \"REFID2\": \"\",\n  \"REMARK\": \"TEST BY ZEABIX\"\n}"
+        },
+        "url": "{{baseUrl}}/api/payments/qr"
+      }
+    },
+    {
+      "name": "2. Check Payment Status (Pending)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('STATUS is SUCCESS', () => pm.expect(res.STATUS).to.eql('SUCCESS'));",
+              "pm.test('PAYMENTSTATUS is 0 (pending)', () => pm.expect(res.PAYMENTSTATUS).to.eql(0));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TRXID\": \"{{trxId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/payments/check"
+      }
+    },
+    {
+      "name": "3. Update Payment (Mark as Paid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('STATUS is SUCCESS', () => pm.expect(res.STATUS).to.eql('SUCCESS'));",
+              "pm.test('PAYMENTSTATUS is 1', () => pm.expect(res.PAYMENTSTATUS).to.eql(1));",
+              "pm.test('TRXID matches', () => pm.expect(res.TRXID).to.eql(pm.collectionVariables.get('trxId')));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TRXID\": \"{{trxId}}\",\n  \"PAYMENTSTATUS\": 1\n}"
+        },
+        "url": "{{baseUrl}}/api/payments/status"
+      }
+    },
+    {
+      "name": "4. Check Payment Status (Paid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('STATUS is SUCCESS', () => pm.expect(res.STATUS).to.eql('SUCCESS'));",
+              "pm.test('PAYMENTSTATUS is 1 (paid)', () => pm.expect(res.PAYMENTSTATUS).to.eql(1));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TRXID\": \"{{trxId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/payments/check"
+      }
+    },
+    {
+      "name": "5. Update Payment (Mark as Failed)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('STATUS is SUCCESS', () => pm.expect(res.STATUS).to.eql('SUCCESS'));",
+              "pm.test('PAYMENTSTATUS is 2', () => pm.expect(res.PAYMENTSTATUS).to.eql(2));",
+              "pm.test('TRXID matches', () => pm.expect(res.TRXID).to.eql(pm.collectionVariables.get('trxId')));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TRXID\": \"{{trxId}}\",\n  \"PAYMENTSTATUS\": 2\n}"
+        },
+        "url": "{{baseUrl}}/api/payments/status"
+      }
+    },
+    {
+      "name": "6. Check Payment Status (Failed)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('STATUS is SUCCESS', () => pm.expect(res.STATUS).to.eql('SUCCESS'));",
+              "pm.test('PAYMENTSTATUS is 2 (failed)', () => pm.expect(res.PAYMENTSTATUS).to.eql(2));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TRXID\": \"{{trxId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/payments/check"
+      }
+    },
+    {
+      "name": "7. Check Payment (TRXID ไม่มีในระบบ)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('STATUS is ERROR', () => pm.expect(res.STATUS).to.eql('ERROR'));",
+              "pm.test('PAYMENTSTATUS is 0', () => pm.expect(res.PAYMENTSTATUS).to.eql(0));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TRXID\": \"INVALID_TRX_999\"\n}"
+        },
+        "url": "{{baseUrl}}/api/payments/check"
+      }
+    },
+    {
+      "name": "8. Generate QR (ขาด AMOUNT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('STATUS is ERROR', () => pm.expect(res.STATUS).to.eql('ERROR'));",
+              "pm.test('Has STATUSCODE', () => pm.expect(res.STATUSCODE).to.be.a('string').and.not.empty);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TERMINALID\": \"ZEABIX_TEST\"\n}"
+        },
+        "url": "{{baseUrl}}/api/payments/qr"
+      }
+    }
+  ]
+}
